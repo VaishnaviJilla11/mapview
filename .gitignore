@@ -1,0 +1,5 @@
+.DS_Store
+.freebuff/
+.vercel/
+node_modules/
+*.log

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Musafir · Stays across India on a live map</title>
+  <meta name="description" content="Explore homestays and boutique stays across India on a live map. Move the map to see prices for the stays in that area.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230e7c6b'/%3E%3Cpath d='M16 4.5c-4.7 0-8.4 3.5-8.4 8.1 0 6.1 8.4 14 8.4 14s8.4-7.9 8.4-14c0-4.6-3.7-8.1-8.4-8.1Z' fill='white'/%3E%3Ccircle cx='16' cy='12.7' r='3' fill='%230e7c6b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Icon sprite -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
+    <symbol id="icon-star" viewBox="0 0 24 24"><path d="M12 2.6l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.1 6.4 20l1.1-6.3L2.9 9.3l6.3-.9L12 2.6Z" fill="currentColor"/></symbol>
+    <symbol id="icon-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
+    <symbol id="icon-mountain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 19 9 9l4 6 2.1-3L21.2 19H2.8Z"/><circle cx="17.4" cy="6.4" r="2"/></symbol>
+    <symbol id="icon-beach" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12c1-4.4 4.5-7.2 8.5-7.2s7.5 2.8 8.5 7.2H3.5ZM12 4.8v11.4M9.3 20c1 .9 2 1.2 3.2 1.2s2.2-.3 3.2-1.2M2.5 20.2h19"/></symbol>
+    <symbol id="icon-trees" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 20.5v-4.3M7.5 4 4 10.2h2L3.6 14.7h7.8L9 10.2h2L7.5 4ZM17 20.5v-4.3M17 7.2l-3 5h1.8l-2 4.2h6.4l-2-4.2H20l-3-5Z"/></symbol>
+    <symbol id="icon-building" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V9h7v12M11 21V4h9v17M14 8h3M14 12h3M14 16h3M7 13h1M7 17h1"/></symbol>
+    <symbol id="icon-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M11 3.5l1.8 4.7 4.7 1.8-4.7 1.8L11 16.5l-1.8-4.7L4.5 10l4.7-1.8L11 3.5ZM18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></symbol>
+    <symbol id="icon-pool" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 15.2c2 0 2 1.2 4 1.2s2-1.2 4-1.2 2 1.2 4 1.2 2-1.2 4-1.2 2 1.2 2 1.2M2.5 19.4c2 0 2 1.2 4 1.2s2-1.2 4-1.2 2 1.2 4 1.2 2-1.2 4-1.2 2 1.2 2 1.2M7.5 14V5.6a1.6 1.6 0 013.2 0M14 14V5.6a1.6 1.6 0 013.2 0"/></symbol>
+    <symbol id="icon-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3.1 2.5-5.2 5.5-5.2s5.5 2.1 5.5 5.2M16 5.2a3 3 0 010 5.8M17.6 14.9c1.8.5 3 1.9 3 4.1"/></symbol>
+    <symbol id="icon-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+    <symbol id="icon-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></symbol>
+    <symbol id="icon-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5 8.5 4.5l7 2 5-2v13l-5 2-7-2-5 2v-13ZM8.5 4.5v13M15.5 6.5v13"/></symbol>
+    <symbol id="icon-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M8 6.5h12M8 12h12M8 17.5h12M4 6.5h.01M4 12h.01M4 17.5h.01"/></symbol>
+    <symbol id="icon-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 21s7-6.4 7-11.5a7 7 0 10-14 0C5 14.6 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></symbol>
+    <symbol id="icon-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 10-2.35 5.65M20 5.5V12h-6.4"/></symbol>
+  </svg>
+
+  <header class="site-header" id="siteHeader">
+    <button type="button" class="logo" id="logoBtn" aria-label="Musafir home, show all India">
+      <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 3.2c-5.3 0-9.4 3.9-9.4 9 0 6.9 9.4 15.7 9.4 15.7s9.4-8.8 9.4-15.7c0-5.1-4.1-9-9.4-9Z" fill="currentColor"/>
+        <circle cx="16" cy="12.3" r="3.4" fill="#fff"/>
+      </svg>
+      <span class="logo-text">musafir</span>
+      <span class="logo-tag">India</span>
+    </button>
+
+    <form class="search-pill" id="searchPill" role="search" novalidate>
+      <button type="button" class="seg seg-where" data-popover="where" aria-haspopup="dialog" aria-expanded="false" aria-controls="popover-where">
+        <span class="seg-label">Where</span>
+        <span class="seg-value" data-value="where">All India</span>
+      </button>
+      <button type="button" class="seg seg-when" data-popover="when" aria-haspopup="dialog" aria-expanded="false" aria-controls="popover-when">
+        <span class="seg-label">When</span>
+        <span class="seg-value" data-value="when">Add dates</span>
+      </button>
+      <button type="button" class="seg seg-who" data-popover="who" aria-haspopup="dialog" aria-expanded="false" aria-controls="popover-who">
+        <span class="seg-label">Who</span>
+        <span class="seg-value" data-value="who">Add guests</span>
+      </button>
+      <button type="submit" class="search-submit" id="searchSubmit" aria-label="Show stays for this search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-search"></use></svg>
+      </button>
+    </form>
+
+    <div class="header-actions">
+      <span class="live-badge"><span class="live-dot" aria-hidden="true"></span> Live map · India</span>
+    </div>
+  </header>
+
+  <!-- Popovers -->
+  <div class="popover-backdrop" id="popoverBackdrop" hidden></div>
+
+  <div class="popover where-popover" id="popover-where" role="dialog" aria-label="Search for an area" hidden>
+    <div class="popover-head">
+      <h2>Where to in India?</h2>
+      <p>Type an area name like Goa or Munnar. Pick a result or press Enter to move the map there, then add your dates.</p>
+    </div>
+    <div class="area-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-search"></use></svg>
+      <input type="text" id="areaInput" placeholder="Enter area name, e.g. Goa, Munnar" autocomplete="off" spellcheck="false" aria-controls="areaList" aria-label="Search area by name">
+    </div>
+    <div class="city-list" id="areaList"></div>
+  </div>
+
+  <div class="popover when-popover" id="popover-when" role="dialog" aria-label="Choose dates" hidden>
+    <div class="cal-top">
+      <div class="cal-heading">
+        <h2 id="calTitle">Select check-in date</h2>
+        <p id="calSub">Pick your check-in, then your check-out.</p>
+      </div>
+      <div class="cal-nav">
+        <button type="button" class="icon-btn" id="calPrev" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron-left"></use></svg></button>
+        <button type="button" class="icon-btn" id="calNext" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron-right"></use></svg></button>
+      </div>
+    </div>
+    <div class="calendar-months" id="calendarMonths"></div>
+    <div class="cal-footer">
+      <span class="cal-summary" id="calSummary"></span>
+      <div class="cal-actions">
+        <button type="button" class="text-btn" id="clearDates">Clear dates</button>
+        <button type="button" class="btn-dark btn-small" id="calDone">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="popover who-popover" id="popover-who" role="dialog" aria-label="Choose guests" hidden>
+    <div class="popover-head">
+      <h2>Who's coming?</h2>
+      <p>Add the people in your group.</p>
+    </div>
+    <div class="guest-rows">
+      <div class="guest-row" data-guest="adults">
+        <div class="guest-copy"><strong>Adults</strong><span>Ages 13 or above</span></div>
+        <div class="stepper">
+          <button type="button" class="step-btn" data-step="adults" data-delta="-1" aria-label="Remove one adult"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-minus"></use></svg></button>
+          <span class="step-count" id="count-adults">2</span>
+          <button type="button" class="step-btn" data-step="adults" data-delta="1" aria-label="Add one adult"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-plus"></use></svg></button>
+        </div>
+      </div>
+      <div class="guest-row" data-guest="children">
+        <div class="guest-copy"><strong>Children</strong><span>Ages 2 – 12</span></div>
+        <div class="stepper">
+          <button type="button" class="step-btn" data-step="children" data-delta="-1" aria-label="Remove one child"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-minus"></use></svg></button>
+          <span class="step-count" id="count-children">0</span>
+          <button type="button" class="step-btn" data-step="children" data-delta="1" aria-label="Add one child"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-plus"></use></svg></button>
+        </div>
+      </div>
+      <div class="guest-row" data-guest="infants">
+        <div class="guest-copy"><strong>Infants</strong><span>Under 2</span></div>
+        <div class="stepper">
+          <button type="button" class="step-btn" data-step="infants" data-delta="-1" aria-label="Remove one infant"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-minus"></use></svg></button>
+          <span class="step-count" id="count-infants">0</span>
+          <button type="button" class="step-btn" data-step="infants" data-delta="1" aria-label="Add one infant"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-plus"></use></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="who-footer">
+      <span class="who-summary" id="whoSummary">2 guests</span>
+      <div class="cal-actions">
+        <button type="button" class="text-btn" id="clearGuests">Clear</button>
+        <button type="button" class="btn-dark btn-small" id="whoDone">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="app-main">
+    <section class="explore-view" id="exploreView" aria-label="Map search across India">
+      <div class="category-bar" id="categoryBar" role="group" aria-label="Filter stays by category"></div>
+
+      <div class="results-split">
+        <section class="list-panel" id="listPanel" aria-label="Stays in the map area">
+          <div class="list-head" id="listHead">
+            <div class="list-heading">
+              <span class="list-kicker"><span class="live-dot" aria-hidden="true"></span> Updates as you move the map</span>
+              <h1 id="resultsTitle">Stays across India</h1>
+              <p class="list-meta" id="resultsMeta"></p>
+              <p class="price-note" id="priceNote"></p>
+            </div>
+            <label class="sort-control" for="sortSelect">
+              <span>Sort</span>
+              <select id="sortSelect">
+                <option value="recommended">Recommended</option>
+                <option value="price-asc">Price: low to high</option>
+                <option value="price-desc">Price: high to low</option>
+                <option value="rating">Top rated</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="cards-grid" id="cardsGrid"></div>
+          <div class="empty-state" id="emptyState" hidden></div>
+          <p class="list-footnote" id="listFootnote"></p>
+        </section>
+
+        <section class="map-panel" id="mapPanel" aria-label="Map of stays across India">
+          <div id="map" role="region" aria-label="Interactive map. Move the map to see stays and prices in the new area."></div>
+          <button type="button" class="map-reset-btn" id="mapResetBtn" title="Show all India">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-pin"></use></svg>
+            <span>All India</span>
+          </button>
+          <div class="map-toast" id="mapToast" role="status" aria-live="polite" hidden></div>
+          <div class="map-loading" id="mapLoading" hidden><span class="spinner" aria-hidden="true"></span> Updating pins…</div>
+        </section>
+      </div>
+
+      <button type="button" class="map-toggle-btn" id="mapToggleBtn" aria-controls="mapPanel" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use id="mapToggleIcon" href="#icon-map"></use></svg>
+        <span id="mapToggleLabel">Show map</span>
+      </button>
+    </section>
+  </main>
+
+  <script src="vendor/leaflet.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
