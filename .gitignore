@@ -1,5 +1,6 @@
 .DS_Store
 .freebuff/
 .vercel/
+.env*
 node_modules/
 *.log
